@@ -10,7 +10,10 @@ export const MODELS = [
 let _client;
 async function client() {
   if (!settings.akey) throw new Error('Add your Anthropic API key in ⚙️ Settings first.');
-  const { Anthropic } = await import('./vendor/anthropic.mjs');
+  let mod;
+  try { mod = await import('./vendor/anthropic.js?v=2'); }
+  catch (e) { throw new Error("The hub couldn't load its Claude helper file. Refresh the page (pull down on a phone) and try again."); }
+  const { Anthropic } = mod;
   if (!_client || _client._k !== settings.akey) {
     _client = new Anthropic({ apiKey: settings.akey, dangerouslyAllowBrowser: true });
     _client._k = settings.akey;
@@ -49,6 +52,7 @@ function friendly(e) {
   if (s === 402 || /credit balance/i.test(e.message || '')) return 'Your Anthropic account is out of credit. Add credit at console.anthropic.com → Billing.';
   if (s === 429) return 'Too many requests right now. Wait a minute and try again.';
   if (s === 529 || s === 503) return 'Claude is busy right now. Try again in a few minutes.';
+  if (/connection error|failed to fetch|network/i.test((e && e.message) || '')) return "Couldn't reach Anthropic. Check your internet connection, and turn off any ad or content blocker for this page, then try again.";
   return (e && e.message) || String(e);
 }
 

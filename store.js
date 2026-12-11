@@ -33,11 +33,12 @@ export const ghOn = () => !!(settings.owner && settings.repo && settings.token);
 /* ---------------- GitHub contents API ---------------- */
 const API = 'https://api.github.com';
 async function gh(path, opts = {}) {
-  const r = await fetch(API + path, {
+  let r;
+  try { r = await fetch(API + path, {
     ...opts,
-    headers: { Authorization: 'Bearer ' + settings.token, 'X-GitHub-Api-Version': '2022-11-28', Accept: 'application/vnd.github+json', ...(opts.headers || {}) },
+    headers: { Authorization: 'Bearer ' + settings.token, Accept: 'application/vnd.github+json', ...(opts.headers || {}) },
     cache: 'no-store'
-  });
+  }); } catch (e) { throw new Error("Couldn't reach GitHub. Check your internet connection, and turn off any ad or content blocker for this page, then try again."); }
   return r;
 }
 const rp = p => `/repos/${encodeURIComponent(settings.owner)}/${encodeURIComponent(settings.repo)}/contents/${p.split('/').map(encodeURIComponent).join('/')}`;

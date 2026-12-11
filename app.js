@@ -969,7 +969,7 @@ function vSettings() {
    <div class="inline"><button class="ghost" id="sExp">⬇️ Download backup</button><label class="ghost" style="cursor:pointer">⬆️ Restore from backup<input type="file" id="sImp" accept=".json" hidden></label><button class="ghost" id="sSync">🔄 Sync now</button></div>
    <p id="sUp"></p></div>`;
   $('#sGh').onclick = async () => {
-    st.owner = $('#sOwner').value.trim(); st.repo = $('#sRepo').value.trim() || 'pance-hub-data'; st.token = $('#sToken').value.trim(); S.saveSettings();
+    st.owner = $('#sOwner').value.trim().replace(/^@/, ''); st.repo = $('#sRepo').value.trim() || 'pance-hub-data'; st.token = $('#sToken').value.replace(/[^\x21-\x7E]/g, ''); S.saveSettings();
     $('#sGhMsg').textContent = 'Testing…';
     try {
       await S.ghTest(); $('#sGhMsg').innerHTML = '<span class="ok-t">✅ Connected. Syncing…</span>';
@@ -980,7 +980,7 @@ function vSettings() {
     } catch (e) { $('#sGhMsg').innerHTML = `<span class="err-t">⚠️ ${esc(e.message)}</span>`; }
   };
   $('#sAI').onclick = async () => {
-    st.akey = $('#sKey').value.trim(); st.model = $('#sModel').value; st.perDay = +$('#sPer').value; st.panceDate = $('#sDate').value.trim();
+    st.akey = $('#sKey').value.replace(/[^\x21-\x7E]/g, ''); st.model = $('#sModel').value; st.perDay = +$('#sPer').value; st.panceDate = $('#sDate').value.trim();
     st.autoDaily = $('#sAuto').checked; st.wholeBlueprint = $('#sWhole').checked; S.saveSettings();
     if (!st.akey) { $('#sAIMsg').textContent = 'Saved.'; return; }
     $('#sAIMsg').textContent = 'Testing…';
